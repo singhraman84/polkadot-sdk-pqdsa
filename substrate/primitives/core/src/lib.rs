@@ -77,9 +77,20 @@ pub mod ecdsa;
 pub mod ed25519;
 pub mod paired_crypto;
 pub mod sr25519;
+//Exposing Dilithium DSA Functions
 pub mod dilithium;
-
+//This is just a placeholder
 pub mod foo;
+
+//Exposing Falcon512 DSA Functions
+pub mod falcon512;
+//Re-exporting Falcon1024 DSA Functions
+//pub use falcon512::{Pair as Falcon512Pair, Public as Falcon512Public, Signature as Falcon512Signature};
+//Exposing Falcon1024 DSA Functions
+pub mod falcon1024;
+//Re-exporting Falcon1024 DSA Functions
+//pub use falcon1024::{Pair as Falcon1024Pair, Public as Falcon1024Public, Signature as Falcon1024Signature};
+
 
 #[cfg(feature = "bls-experimental")]
 pub use bls::{bls377, bls381};

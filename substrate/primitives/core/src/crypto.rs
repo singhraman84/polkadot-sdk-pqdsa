@@ -607,6 +607,18 @@ impl From<crate::dilithium::Public> for AccountId32 {
 }
 
 
+impl From<crate::falcon512::Public> for AccountId32 {
+    fn from(pk: crate::falcon512::Public) -> Self {
+        sp_crypto_hashing::blake2_256(pk.as_ref()).into()
+    }
+}
+
+impl From<crate::falcon1024::Public> for AccountId32 {
+    fn from(pk: crate::falcon1024::Public) -> Self {
+        sp_crypto_hashing::blake2_256(pk.as_ref()).into()
+    }
+}
+
 #[cfg(feature = "std")]
 impl std::fmt::Display for AccountId32 {
 	fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -1163,6 +1175,10 @@ pub mod key_types {
 	pub const MIXNET: KeyTypeId = KeyTypeId(*b"mixn");
 	/// A key type ID useful for tests.
 	pub const DUMMY: KeyTypeId = KeyTypeId(*b"dumy");
+	// Crypto ID for Falcon512
+	pub const FALCON512: KeyTypeId = KeyTypeId(*b"f512"); 
+	//Crypto ID for Falcon1024
+	pub const FALCON1024: KeyTypeId = KeyTypeId(*b"f124");  
 }
 
 /// Create random values of `Self` given a stream of entropy.

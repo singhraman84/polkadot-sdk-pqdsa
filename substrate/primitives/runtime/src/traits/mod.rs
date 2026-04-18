@@ -28,6 +28,8 @@ use crate::{
 };
 
 use crate::{AccountId32, DilithiumMultiSig};
+use crate::{AccountId32, Falcon512MultiSig};
+use crate::{AccountId32, Falcon1024MultiSig};
 
 use alloc::vec::Vec;
 use codec::{
@@ -116,6 +118,22 @@ impl IdentifyAccount for sp_core::dilithium::Public {
 	}
 }
 
+impl IdentifyAccount for sp_core::falcon512::Public {
+	type AccountId = AccountId32;
+
+	fn into_account(self) -> Self::AccountId {
+		AccountId32::from(sp_io::hashing::blake2_256(self.as_ref()))
+	}
+}
+
+impl IdentifyAccount for sp_core::falcon1024::Public {
+	type AccountId = AccountId32;
+
+	fn into_account(self) -> Self::AccountId {
+		AccountId32::from(sp_io::hashing::blake2_256(self.as_ref()))
+	}
+}
+
 #[cfg(feature = "bls-experimental")]
 impl IdentifyAccount for sp_core::ecdsa_bls381::Public {
 	type AccountId = Self;
@@ -179,6 +197,44 @@ impl Verify for DilithiumMultiSig {
 
         // Verify signature using Dilithium backend verify.
         <sp_core::dilithium::Pair as sp_core::crypto::Pair>::verify(
+            &self.signature,
+            msg.get(),
+            &self.public,
+        )
+    }
+}
+
+impl Verify for Falcon512MultiSig {
+    type Signer = sp_core::falcon512::Public;
+
+    fn verify<L: Lazy<[u8]>>(&self, mut msg: L, signer: &AccountId32) -> bool {
+        // Bind the included public key to the expected signer AccountId32.
+        let derived: AccountId32 = sp_io::hashing::blake2_256(self.public.as_ref()).into();
+        if &derived != signer {
+            return false;
+        }
+
+        // Verify signature using Falcon512 backend verify.
+        <sp_core::falcon512::Pair as sp_core::crypto::Pair>::verify(
+            &self.signature,
+            msg.get(),
+            &self.public,
+        )
+    }
+}
+
+impl Verify for Falcon1024MultiSig {
+    type Signer = sp_core::falcon1024::Public;
+
+    fn verify<L: Lazy<[u8]>>(&self, mut msg: L, signer: &AccountId32) -> bool {
+        // Bind the included public key to the expected signer AccountId32.
+        let derived: AccountId32 = sp_io::hashing::blake2_256(self.public.as_ref()).into();
+        if &derived != signer {
+            return false;
+        }
+
+        // Verify signature using Falcon1024 backend verify.
+        <sp_core::falcon1024::Pair as sp_core::crypto::Pair>::verify(
             &self.signature,
             msg.get(),
             &self.public,

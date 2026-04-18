@@ -1,3 +1,4 @@
+#![allow(missing_docs)]
 use crate::crypto::{
     CryptoType, CryptoTypeId, DeriveError, DeriveJunction, Pair as TraitPair,
     PublicBytes, SignatureBytes, SecretStringError,
@@ -184,7 +185,8 @@ mod tests {
         {
             let sig = pair.sign(msg);
             // Uses the generic SignatureBytes::verify helper via CryptoType
-            assert!(sig.verify(msg.as_slice(), &public));
+            //assert!(sig.verify(msg.as_slice(), &public));
+            assert!(Pair::verify(&sig, msg.as_slice(), &public));
         }
     }
 }

@@ -77,7 +77,9 @@ use sp_core::{
 	ecdsa, ed25519,
 	hash::{H256, H512},
 	sr25519,
-	dilithium
+	dilithium,
+	falcon512,
+	falcon1024,
 };
 
 use sp_io::hashing::blake2_256;
@@ -293,6 +295,23 @@ pub struct DilithiumMultiSig {
     pub public: dilithium::Public,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[derive(
+    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
+)]
+pub struct Falcon512MultiSig {
+    pub signature: falcon512::Signature,
+    pub public: falcon512::Public,
+}
+
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[derive(
+    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
+)]
+pub struct Falcon512MultiSig {
+    pub signature: falcon1024::Signature,
+    pub public: falcon1024::Public,
+}
 
 /// Signature verify that can work with any known signature types.
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -310,6 +329,8 @@ pub enum MultiSignature {
 	Eth(ecdsa::KeccakSignature),
 	// A CRYSTAL_Dilithium signature.
 	Dilithium(DilithiumMultiSig),
+	Falcon512(Falcon512MultiSig),
+	Falcon1024(Falcon1024MultiSig),
 }
 
 impl From<ed25519::Signature> for MultiSignature {
@@ -383,6 +404,42 @@ impl TryFrom<MultiSignature> for DilithiumMultiSig {
 	}
 }
 
+impl From<Falcon512MultiSig> for MultiSignature {
+    fn from(x: Falcon512MultiSig) -> Self {
+        MultiSignature::Falcon512(x)
+    }
+}
+
+impl TryFrom<MultiSignature> for Falcon512MultiSig {
+    type Error = ();
+
+    fn try_from(m: MultiSignature) -> Result<Self, Self::Error> {
+        if let MultiSignature::Falcon512(x) = m {
+            Ok(x)
+        } else {
+            Err(())
+        }
+    }
+}
+
+impl From<Falcon1024MultiSig> for MultiSignature {
+    fn from(x: Falcon1024MultiSig) -> Self {
+        MultiSignature::Falcon1024(x)
+    }
+}
+
+impl TryFrom<MultiSignature> for Falcon1024MultiSig {
+    type Error = ();
+
+    fn try_from(m: MultiSignature) -> Result<Self, Self::Error> {
+        if let MultiSignature::Falcon1024(x) = m {
+            Ok(x)
+        } else {
+            Err(())
+        }
+    }
+}
+
 
 /// Public key for any known crypto algorithm.
 #[derive(
@@ -405,16 +462,20 @@ pub enum MultiSigner {
 	Eth(ecdsa::KeccakPublic),
 	// A CRYSTAL-Dilithium identity.
 	Dilithium(dilithium::Public),
+	Falcon512(falcon512::Public),
+	Falcon1024(falcon1024::Public),
 }
 
 impl FromEntropy for MultiSigner {
 	fn from_entropy(input: &mut impl codec::Input) -> Result<Self, codec::Error> {
-		Ok(match input.read_byte()? % 5 {
+		Ok(match input.read_byte()? % 7 {
 			0 => Self::Ed25519(FromEntropy::from_entropy(input)?),
 			1 => Self::Sr25519(FromEntropy::from_entropy(input)?),
 			2 => Self::Ecdsa(FromEntropy::from_entropy(input)?),
 			3 => Self::Eth(FromEntropy::from_entropy(input)?),
-			4.. => Self::Dilithium(FromEntropy::from_entropy(input)?),
+			4 => Self::Dilithium(FromEntropy::from_entropy(input)?),
+			5 => Self::Falcon512(FromEntropy::from_entropy(input)?),
+			6 => Self::Falcon1024(FromEntropy::from_entropy(input)?),
 		})
 	}
 }
@@ -435,6 +496,8 @@ impl AsRef<[u8]> for MultiSigner {
 			Self::Ecdsa(ref who) => who.as_ref(),
 			Self::Eth(ref who) => who.as_ref(),
 			Self::Dilithium(ref who) => who.as_ref(),
+			Self::Falcon512(ref who) => who.as_ref(),
+			Self::Falcon1024(ref who) => who.as_ref(),
 		}
 	}
 }
@@ -459,6 +522,8 @@ impl traits::IdentifyAccount for MultiSigner {
 				address.into()
 			},
 			Self::Dilithium(who) => blake2_256(who.as_ref()).into(),
+			Self::Falcon512(who) => blake2_256(who.as_ref()).into(),
+			Self::Falcon1024(who) => blake2_256(who.as_ref()).into(),
 		}
 	}
 }
@@ -532,6 +597,38 @@ impl TryFrom<MultiSigner> for dilithium::Public {
     }
 }
 
+impl From<falcon512::Public> for MultiSigner {
+    fn from(pk: falcon512::Public) -> Self {
+        MultiSigner::Falcon512(pk)
+    }
+}
+
+impl TryFrom<MultiSigner> for falcon512::Public {
+    type Error = ();
+    fn try_from(ms: MultiSigner) -> Result<Self, Self::Error> {
+        match ms {
+            MultiSigner::Falcon512(pk) => Ok(pk),
+            _ => Err(()),
+        }
+    }
+}
+
+
+impl From<falcon1024::Public> for MultiSigner {
+    fn from(pk: falcon1024::Public) -> Self {
+        MultiSigner::Falcon1024(pk)
+    }
+}
+
+impl TryFrom<MultiSigner> for falcon1024::Public {
+    type Error = ();
+    fn try_from(ms: MultiSigner) -> Result<Self, Self::Error> {
+        match ms {
+            MultiSigner::Falcon1024(pk) => Ok(pk),
+            _ => Err(()),
+        }
+    }
+}
 
 #[cfg(feature = "std")]
 impl std::fmt::Display for MultiSigner {
@@ -542,6 +639,8 @@ impl std::fmt::Display for MultiSigner {
 			Self::Ecdsa(who) => write!(fmt, "ecdsa: {}", who),
 			Self::Eth(who) => write!(fmt, "eth: {}", who),
 			Self::Dilithium(who) => write!(fmt, "dilithium: {:?}", who),
+			Self::Falcon512(who) => write!(fmt, "falcon512: {:?}", who),
+			Self::Falcon1024(who) => write!(fmt, "falcon1024: {:?}", who),
 		}
 	}
 }
@@ -577,6 +676,12 @@ impl Verify for MultiSignature {
 					sp_io::misc::print_utf8(b"VERIFY: Dilithium signature FAIL");
 				}*/
 				ok
+			}
+			Self::Falcon512(sig) => {
+    				sig.verify(msg, signer)
+			}
+			Self::Falcon1024(sig) => {
+    				sig.verify(msg, signer)
 			}
 		}
 	}
