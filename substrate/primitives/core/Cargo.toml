@@ -73,8 +73,8 @@ w3f-bls = { optional = true, workspace = true }
 ark-vrf = { optional = true, workspace = true, features = ["bandersnatch", "ring"] }
 
 
-falcon-rs = { version = "0.2.4", default-features = false }
-#falcon-rs = "0.2.4"
+#falcon-rs = { version = "0.2.4", default-features = false }
+falcon-rs = "0.2.4"
 sha2 = { version = "0.10", default-features = false, optional = true }
 
 
