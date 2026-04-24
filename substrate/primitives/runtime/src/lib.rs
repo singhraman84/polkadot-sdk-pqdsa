@@ -304,10 +304,11 @@ pub struct Falcon512MultiSig {
     pub public: falcon512::Public,
 }
 
-//#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-//#[derive(
-//    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
-//)]
+
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[derive(
+    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
+)]
 pub struct Falcon1024MultiSig {
     pub signature: falcon1024::Signature,
     pub public: falcon1024::Public,
