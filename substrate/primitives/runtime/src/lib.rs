@@ -304,11 +304,11 @@ pub struct Falcon512MultiSig {
     pub public: falcon512::Public,
 }
 
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[derive(
-    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
-)]
-pub struct Falcon512MultiSig {
+//#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+//#[derive(
+//    Eq, PartialEq, Clone, Encode, Decode, DecodeWithMemTracking, MaxEncodedLen, Debug, TypeInfo,
+//)]
+pub struct Falcon1024MultiSig {
     pub signature: falcon1024::Signature,
     pub public: falcon1024::Public,
 }
@@ -476,6 +476,7 @@ impl FromEntropy for MultiSigner {
 			4 => Self::Dilithium(FromEntropy::from_entropy(input)?),
 			5 => Self::Falcon512(FromEntropy::from_entropy(input)?),
 			6 => Self::Falcon1024(FromEntropy::from_entropy(input)?),
+			_ => Self::Ecdsa(FromEntropy::from_entropy(input)?)
 		})
 	}
 }

@@ -27,9 +27,9 @@ use crate::{
 	DispatchResult, KeyTypeId, OpaqueExtrinsic,
 };
 
-use crate::{AccountId32, DilithiumMultiSig};
-use crate::{AccountId32, Falcon512MultiSig};
-use crate::{AccountId32, Falcon1024MultiSig};
+use crate::{AccountId32, DilithiumMultiSig, Falcon512MultiSig, Falcon1024MultiSig};
+//use crate::{AccountId32, Falcon512MultiSig};
+//use crate::{AccountId32, Falcon1024MultiSig};
 
 use alloc::vec::Vec;
 use codec::{
